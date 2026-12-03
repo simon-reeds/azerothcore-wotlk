@@ -182,5 +182,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AzerothCore-Playerbots-Win64
-          path: env/dist/
+          path: |
+            var/build/obj/bin/Release/
+            data/sql/
+            conf/
           if-no-files-found: error
