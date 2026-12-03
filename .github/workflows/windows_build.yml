@@ -4,6 +4,7 @@ on:
     branches: [ "Playerbot", "test-staging" ]
   pull_request:
     branches: [ "Playerbot", "test-staging" ]
+  workflow_dispatch:
 
 concurrency:
   # One concurrency group per workflow + ref.
@@ -30,6 +31,8 @@ jobs:
     steps:
       - name: Checkout AzerothCore
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Checkout Playerbot Module
         uses: actions/checkout@v7
@@ -37,6 +40,33 @@ jobs:
           repository: mod-playerbots/mod-playerbots
           ref: ${{ github.ref_name == 'Playerbot' && 'master' || 'test-staging' }}
           path: modules/mod-playerbots
+      - name: Checkout PBC Module
+        uses: actions/checkout@v7
+        with:
+          repository: deseven/mod-pbc
+          ref: main
+          path: modules/mod-pbc
+
+      - name: Checkout Autobalance Module
+        uses: actions/checkout@v7
+        with:
+          repository: azerothcore/mod-autobalance
+          ref: master
+          path: modules/mod-autobalance
+
+      - name: Checkout Instance Reset Module
+        uses: actions/checkout@v7
+        with:
+          repository: azerothcore/mod-instance-reset
+          ref: master
+          path: modules/mod-instance-reset
+
+      - name: Checkout Guildhouse Module
+        uses: actions/checkout@v7
+        with:
+          repository: azerothcore/mod-guildhouse
+          ref: master
+          path: modules/mod-guildhouse
 
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2.13
@@ -147,3 +177,10 @@ jobs:
         run: |
           export CTOOLS_BUILD=all
           ./acore.sh compiler build
+          
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AzerothCore-Playerbots-Win64
+          path: env/dist/
+          if-no-files-found: error
